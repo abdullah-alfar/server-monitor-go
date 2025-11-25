@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{.title}}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .cpu {
+            color: #e74c3c;
+        }
+
+        .memory {
+            color: #3498db;
+        }
+
+        .disk {
+            color: #2ecc71;
+        }
+
+        .alert {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+        }
+
+        .critical {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- حالة الاتصال -->
+        <div
+            style="position: fixed; top: 10px; right: 10px; background: white; padding: 8px 12px; border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000; border: 1px solid #ddd;">
+            <strong>حالة الاتصال:</strong> <span id="connection-status">⚫ جاري الاتصال...</span>
+        </div>
+        <h1>🖥️ مراقب الخوادم</h1>
+        <p>آخر تحديث: {{.timestamp}}</p>
+
+        <div style="display: flex; justify-content: space-between;">
+            <div class="card metric">
+                <h3>🔴 CPU</h3>
+                <div class="metric-value cpu">{{printf "%.1f" .cpu}}%</div>
+            </div>
+            <div class="card metric">
+                <h3>🔵 الذاكرة</h3>
+                <div class="metric-value memory">{{printf "%.1f" .memory}}%</div>
+            </div>
+            <div class="card metric">
+                <h3>🟢 القرص</h3>
+                <div class="metric-value disk">{{printf "%.1f" .disk}}%</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>⚠️ التنبيهات</h3>
+            {{range .alerts}}
+            <div class="alert {{.Level}}">
+                <strong>{{.Type}}</strong> - {{.Message}}
+                <small>({{.Timestamp.Format "15:04:05"}})</small>
+            </div>
+            {{else}}
+            <p>لا توجد تنبيهات حالياً ✅</p>
+            {{end}}
+        </div>
+    </div>
+
+    <script>
+        console.log("🔗 محاولة الاتصال بالWebSocket...");
+        const ws = new WebSocket('ws://localhost:8080/ws');
+
+        ws.onopen = function (event) {
+            console.log('✅ ✅ ✅ WebSocket connected successfully!');
+            document.getElementById('connection-status').textContent = '🟢 متصل';
+        };
+
+        // ws.onmessage = function (event) {
+        //     console.log('📨 ✅ Received data:', event.data);
+        // };
+        ws.onmessage = (e) => console.log('📨 TEST: Received:', e.data);
+
+        ws.onclose = function (event) {
+            console.log('❌ WebSocket closed:', event);
+        };
+
+        ws.onerror = function (error) {
+            console.log('❌ WebSocket error:', error);
+        };
+
+        ws.addEventListener('message', function (event) {
+            console.log('📨 ✅ MESSAGE RECEIVED:', event.data);
+        });
+
+
+        // بعد 5 ثواني، شوف إذا متصل
+        setTimeout(() => {
+            console.log('🔍 حالة الاتصال:', ws.readyState);
+            console.log('📊 WebSocket object:', ws);
+        }, 5000);
+    </script>
+</body>
+
+</html>
